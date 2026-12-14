@@ -8,4 +8,4 @@ case "$command_in_pane" in
     *) color=colour13 ;;
 esac
 
-tmux set -g status-style "bg=$color,fg=black"
+tmux set -g @profile-accent "$color"

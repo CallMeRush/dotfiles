@@ -1,5 +1,5 @@
 #!/bin/bash
-tmux set -g status-style "bg=$TMUX_GZ,fg=black"
+tmux set -g @profile-accent "${TMUX_GZ:-green}"
 ssh gz
-tmux set -g status-style "bg=$TMUX_BASE,fg=black"
+tmux set -g @profile-accent "${TMUX_BASE:-colour13}"
 

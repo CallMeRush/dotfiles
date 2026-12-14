@@ -1,5 +1,13 @@
-apt install shc
+#!/bin/sh
+set -eu
 
+cd "$(dirname -- "$0")"
+
+if ! command -v shc >/dev/null 2>&1; then
+    printf '%s\n' 'Install shc before building the SSH shortcuts.' >&2
+    exit 1
+fi
+
+mkdir -p bin
 shc -vrf bz.sh -o bin/bz
 shc -vrf gz.sh -o bin/gz
-

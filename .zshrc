@@ -182,6 +182,21 @@ bz_disconnect() {
 
 set_proxy
 
+showimg() {
+  local img=$1 rows=${2:-24} width=${3:-auto} data
+  data=$(base64 -w0 -- "$img") || return
+
+  if [[ -n $TMUX ]]; then
+    tmux set-option -p allow-passthrough on || return
+    printf '%*s' "$rows" '' | tr ' ' '\n'
+    printf '\033[%dA\r' "$rows"
+    printf '\033Ptmux;\033\033]1337;File=inline=1;width=%s:%s\a\033\\' "$width" "$data"
+    printf '\033[%dB\r' "$rows"
+  else
+    printf '\033]1337;File=inline=1;width=%s:%s\a\n' "$width" "$data"
+  fi
+}
+
 # PATH changes
 export PATH=$HOME/installed/nvim-linux-x86_64/bin:$PATH
 export PATH=$HOME/installed/node-v24.12.0-linux-x64/bin:$PATH

@@ -11,3 +11,6 @@ fi
 mkdir -p bin
 shc -vrf bz.sh -o bin/bz
 shc -vrf gz.sh -o bin/gz
+shc -vrf tunnel-gz.sh -o bin/tunnel-gz
+shc -vrf a5.sh -o bin/a5
+

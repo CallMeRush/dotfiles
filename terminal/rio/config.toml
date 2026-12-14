@@ -1,0 +1,36 @@
+[window]
+decorations = "Disabled"
+
+[navigation]
+mode = "Plain"
+hide-if-single = true
+use-split = false
+
+[bell]
+audio = false
+
+[fonts]
+size = 15.0
+extras = [{ family = "Apple Color Emoji" }]
+
+[fonts.regular]
+family = "FantasqueSansM Nerd Font Mono"
+style = "Regular"
+
+[fonts.bold]
+family = "FantasqueSansM Nerd Font Mono"
+style = "Bold"
+
+[fonts.italic]
+family = "FantasqueSansM Nerd Font Mono"
+style = "Italic"
+
+[fonts.bold-italic]
+family = "FantasqueSansM Nerd Font Mono"
+style = "Bold Italic"
+
+[bindings]
+keys = [
+  { key = "b", with = "control | shift", action = "None" },
+]
+

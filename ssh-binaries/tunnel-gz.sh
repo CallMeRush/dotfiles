@@ -171,7 +171,8 @@ do_kill() {
 # ---------------------------------------------------------------------- main
 
 interactive_menu() (
-    local page=0 rows cols per_page last first end i row key report input='' notice=''
+    local page=0 rows cols per_page last first end i row key report terminal_mode input='' notice=''
+    local LC_ALL=C
     local name ip lport rport user pid port selected status color
     local -A active
 
@@ -180,10 +181,12 @@ interactive_menu() (
         return 1
     fi
 
-    trap 'printf "\033[?1006l\033[?1000l\033[?1049l"' EXIT
+    terminal_mode=$(stty -g) || return 1
+    trap 'printf "\033[?1006l\033[?1000l\033[?1049l"; stty "$terminal_mode"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM
     trap 'exit 129' HUP
+    stty -echo -icanon min 1 time 0 || return 1
     printf '\033[?1049h\033[?1000h\033[?1006h'
 
     while :; do
@@ -227,15 +230,24 @@ interactive_menu() (
             $'\177'|$'\b') input=${input%?}; continue ;;
             '') [[ -n $input ]] && selected=$((10#$input - 1)) ;;
             $'\033')
+                IFS= read -rn1 -t 1 key && [[ $key == '[' ]] || continue
                 report=''
-                while IFS= read -rsn1 -t 0.15 key; do
+                while IFS= read -rn1 -t 1 key; do
                     report+="$key"
-                    [[ $key == M || $key == m || ${#report} -ge 30 ]] && break
+                    [[ $key == [[:alpha:]~] || ${#report} -ge 30 ]] && break
                 done
-                if [[ $report =~ ^\[\<0\;[0-9]+\;([0-9]+)M$ ]]; then
-                    row=${BASH_REMATCH[1]}
-                    ((row >= 3 && row < 3 + end - first)) && selected=$((first + row - 3))
+                if [[ $report == M ]]; then
+                    # Legacy X10 mouse reports put three bytes after CSI M.
+                    IFS= read -rN3 -t 1 report || continue
+                    [[ ${report:0:1} == ' ' ]] || continue
+                    printf -v row '%d' "'${report:2:1}"
+                    row=$((row - 32))
+                elif [[ $report =~ ^\<0\;[0-9]+\;([0-9]+)M$ ]]; then
+                    row=$((10#${BASH_REMATCH[1]}))
+                else
+                    continue
                 fi
+                ((row >= 3 && row < 3 + end - first)) && selected=$((first + row - 3))
                 ;;
         esac
         input=''

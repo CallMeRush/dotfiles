@@ -6,6 +6,7 @@
 # boxes become `ssh -p <LOCAL_PORT> <user>@localhost` on the consuming side.
 #
 # USAGE
+#   tunnel-gz                      interactive target selector
 #   tunnel.sh list                 active tunnels, one per line
 #   tunnel.sh kill [name|group]    kill all tunnels, or just those
 #   tunnel.sh <name>               start one tunnel  (a2, a3, 161, 171, pod, a5-54-87, ...)
@@ -34,6 +35,7 @@ TUNNELS=(
     "161       141.61.33.161   12161   22      $HUAWEI_ID"
     "171       141.61.33.171   12171   22      $HUAWEI_ID"
     "pod       141.61.48.253   12253   10080   $HUAWEI_ID"
+    "gz-a5     80.48.17.175    12005   22      $HUAWEI_ID"
 
     # A5 fleet. Port = 13500 + last octet (141.61.54.x) or 13900 + last octet
     # (141.61.95.x), so the port names the box and nothing collides with the
@@ -168,11 +170,92 @@ do_kill() {
 
 # ---------------------------------------------------------------------- main
 
+interactive_menu() (
+    local page=0 rows cols per_page last first end i row key report input='' notice=''
+    local name ip lport rport user pid port selected status
+    local -A active
+
+    if [[ ! -t 0 || ! -t 1 ]]; then
+        echo "Usage: $0 {list|kill [name]|<name>|a5|all}" >&2
+        return 1
+    fi
+
+    trap 'printf "\033[?1006l\033[?1000l\033[?1049l"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+    printf '\033[?1049h\033[?1000h\033[?1006h'
+
+    while :; do
+        read -r rows cols < <(stty size)
+        per_page=$((rows > 6 ? rows - 6 : 1))
+        last=$(( (${#TUNNELS[@]} - 1) / per_page ))
+        ((page > last)) && page=$last
+        first=$((page * per_page))
+        end=$((first + per_page))
+        ((end > ${#TUNNELS[@]})) && end=${#TUNNELS[@]}
+
+        active=()
+        while read -r pid port; do
+            [[ -n $port ]] && active[$port]=1
+        done < <(active_tunnels)
+
+        printf '\033[H\033[2JReverse tunnels (%s/%s)\n' "$((page + 1))" "$((last + 1))"
+        printf '%-3s %-12s %-21s %-9s %s\n' ID NAME TARGET LISTEN STATE
+        for ((i = first; i < end; i++)); do
+            read -r name ip lport rport user <<<"${TUNNELS[i]}"
+            status=off
+            [[ ${active[$lport]:-} ]] && status=on
+            printf '%-3s %-12s %-21s %-9s %s\n' "$((i + 1))" "$name" "$ip:$rport" "$lport" "$status"
+        done
+        printf '\nClick a row or enter its ID. [n] Next [p] Prev [r] Refresh [q] Quit\n'
+        printf '%.*s\nID: %s' "$((cols - 1))" "$notice" "$input"
+
+        selected=-1
+        IFS= read -rsn1 key || return 0
+        case "$key" in
+            q) return 0 ;;
+            n) ((page < last)) && ((page += 1)) ;;
+            p) ((page > 0)) && ((page -= 1)) ;;
+            r) notice='' ;;
+            [0-9]) ((${#input} < 3)) && input+="$key"; continue ;;
+            $'\177'|$'\b') input=${input%?}; continue ;;
+            '') [[ -n $input ]] && selected=$((10#$input - 1)) ;;
+            $'\033')
+                report=''
+                while IFS= read -rsn1 -t 0.15 key; do
+                    report+="$key"
+                    [[ $key == M || $key == m || ${#report} -ge 30 ]] && break
+                done
+                if [[ $report =~ ^\[\<0\;[0-9]+\;([0-9]+)M$ ]]; then
+                    row=${BASH_REMATCH[1]}
+                    ((row >= 3 && row < 3 + end - first)) && selected=$((first + row - 3))
+                fi
+                ;;
+        esac
+        input=''
+        if ((selected >= 0 && selected < ${#TUNNELS[@]})); then
+            read -r name ip lport rport user <<<"${TUNNELS[selected]}"
+            if [[ ${active[$lport]:-} ]]; then
+                do_kill "$name"
+            else
+                start_tunnel "$name"
+                sleep 1
+            fi
+            if active_tunnels | awk '{print $2}' | grep -qx "$lport"; then
+                notice="$name is on."
+            else
+                notice="$name is off."
+            fi
+        fi
+    done
+)
+
 case "${1:-}" in
     list)        do_list ;;
 
     kill)        do_kill "${2:-all}" ;;
-    "")          echo "Usage: $0 {list|kill [name]|<name>|a5|all}" >&2; exit 1 ;;
+    "")          interactive_menu ;;
     *)
         mapfile -t targets < <(tunnel_names "$1")
         if [[ ${#targets[@]} -eq 0 ]]; then

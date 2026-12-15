@@ -172,7 +172,7 @@ do_kill() {
 
 interactive_menu() (
     local page=0 rows cols per_page last first end i row key report input='' notice=''
-    local name ip lport rport user pid port selected status
+    local name ip lport rport user pid port selected status color
     local -A active
 
     if [[ ! -t 0 || ! -t 1 ]]; then
@@ -201,12 +201,17 @@ interactive_menu() (
         done < <(active_tunnels)
 
         printf '\033[H\033[2JReverse tunnels (%s/%s)\n' "$((page + 1))" "$((last + 1))"
-        printf '%-3s %-12s %-21s %-9s %s\n' ID NAME TARGET LISTEN STATE
+        printf '%-3s %-12s %-15s %-11s %-6s %s\n' ID NAME 'TARGET IP' 'TARGET PORT' LISTEN STATE
         for ((i = first; i < end; i++)); do
             read -r name ip lport rport user <<<"${TUNNELS[i]}"
             status=off
-            [[ ${active[$lport]:-} ]] && status=on
-            printf '%-3s %-12s %-21s %-9s %s\n' "$((i + 1))" "$name" "$ip:$rport" "$lport" "$status"
+            color=41
+            if [[ ${active[$lport]:-} ]]; then
+                status=on
+                color=42
+            fi
+            printf '%-3s \033[97;%sm %-10s \033[0m %-15s %-11s \033[97;%sm %-4s \033[0m %s\n' \
+                "$((i + 1))" "$color" "$name" "$ip" "$rport" "$color" "$lport" "$status"
         done
         printf '\nClick a row or enter its ID. [n] Next [p] Prev [r] Refresh [q] Quit\n'
         printf '%.*s\nID: %s' "$((cols - 1))" "$notice" "$input"

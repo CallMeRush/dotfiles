@@ -205,12 +205,12 @@ interactive_menu() (
         for ((i = first; i < end; i++)); do
             read -r name ip lport rport user <<<"${TUNNELS[i]}"
             status=off
-            color=41
+            color=31
             if [[ ${active[$lport]:-} ]]; then
                 status=on
-                color=42
+                color=32
             fi
-            printf '%-3s \033[97;%sm %-10s \033[0m %-15s %-11s \033[97;%sm %-4s \033[0m %s\n' \
+            printf '%-3s  \033[%sm%-10s\033[0m  %-15s %-11s  \033[%sm%-4s\033[0m  %s\n' \
                 "$((i + 1))" "$color" "$name" "$ip" "$rport" "$color" "$lport" "$status"
         done
         printf '\nClick a row or enter its ID. [n] Next [p] Prev [r] Refresh [q] Quit\n'

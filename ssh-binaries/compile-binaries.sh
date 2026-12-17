@@ -14,3 +14,5 @@ shc -vrf gz.sh -o bin/gz
 shc -vrf tunnel-gz.sh -o bin/tunnel-gz
 shc -vrf a5.sh -o bin/a5
 
+shc -vrf reverse-bz-from-bz.sh -o bin/reverse-bz-from-bz
+shc -vrf reverse-bz-from-gz -o bin/reverse-bz-from-gz

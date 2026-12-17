@@ -1,0 +1,14 @@
+#!/bin/bash
+set -euo pipefail
+
+destination=a84426610@192.168.100.246
+
+if ssh -o BatchMode=yes -o ConnectTimeout=5 "$destination" \
+    "ss -H -ltn 'sport = :2222' | awk '\$4 == \"127.0.0.1:2222\" { found = 1 } END { exit !found }'"; then
+    printf '%s\n' 'Port 2222 is already listening on bz.'
+    exit 0
+fi
+
+ssh -fN -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 \
+    -R 127.0.0.1:2222:127.0.0.1:22 "$destination"
+printf '%s\n' 'Reverse SSH tunnel is listening on bz port 2222.'

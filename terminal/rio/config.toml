@@ -4,6 +4,7 @@
 decorations = "Disabled"
 
 [navigation]
+# Plain mode avoids reserving Rio tab-bar space above tmux.
 mode = "Plain"
 hide-if-single = true
 use-split = false
@@ -33,6 +34,31 @@ style = "Bold Italic"
 
 [bindings]
 keys = [
+  # Send Command shortcuts as the Meta sequences used by tmux.
+  { key = "b", with = "super", esc = "\u001bb" },
+  { key = "t", with = "super", esc = "\u001bt" },
+  { key = "\\", with = "super", esc = "\u001b\\" },
+  { key = "\\", with = "super | shift", esc = "\u001b|" },
+  { key = "|", with = "super | shift", esc = "\u001b|" },
+  { key = "|", with = "super", esc = "\u001b|" },
+  { key = "0", with = "super", esc = "\u001b0" },
+  { key = "1", with = "super", esc = "\u001b1" },
+  { key = "2", with = "super", esc = "\u001b2" },
+  { key = "3", with = "super", esc = "\u001b3" },
+  { key = "4", with = "super", esc = "\u001b4" },
+  { key = "5", with = "super", esc = "\u001b5" },
+  { key = "6", with = "super", esc = "\u001b6" },
+  { key = "7", with = "super", esc = "\u001b7" },
+  { key = "8", with = "super", esc = "\u001b8" },
+  { key = "9", with = "super", esc = "\u001b9" },
+  { key = "h", with = "super", esc = "\u001bh" },
+  { key = "j", with = "super", esc = "\u001bj" },
+  { key = "k", with = "super", esc = "\u001bk" },
+  { key = "l", with = "super", esc = "\u001bl" },
+  { key = "h", with = "super | shift", esc = "\u001bH" },
+  { key = "j", with = "super | shift", esc = "\u001bJ" },
+  { key = "k", with = "super | shift", esc = "\u001bK" },
+  { key = "l", with = "super | shift", esc = "\u001bL" },
   { key = "b", with = "control | shift", action = "None" },
 ]
 

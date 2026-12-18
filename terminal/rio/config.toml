@@ -3,6 +3,9 @@
 [window]
 decorations = "Disabled"
 
+[platform.macos.window]
+decorations = "Enabled"
+
 [navigation]
 # Plain mode avoids reserving Rio tab-bar space above tmux.
 mode = "Plain"

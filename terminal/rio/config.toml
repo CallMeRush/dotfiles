@@ -37,6 +37,7 @@ keys = [
   # Send Command shortcuts as the Meta sequences used by tmux.
   { key = "b", with = "super", esc = "\u001bb" },
   { key = "t", with = "super", esc = "\u001bt" },
+  { key = "w", with = "super", esc = "\u001bw" },
   { key = "\\", with = "super", esc = "\u001b\\" },
   { key = "\\", with = "super | shift", esc = "\u001b|" },
   { key = "|", with = "super | shift", esc = "\u001b|" },
